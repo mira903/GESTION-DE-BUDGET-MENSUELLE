@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <!-- Métadonnées PWA -->
+    <meta name="theme-color" content="#4361ee">
+    <meta name="description" content="Gestion des transactions budgétaires">
+    <meta name="application-name" content="Gestion Budgétaire">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="BudgetApp">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    
+    <!-- Icônes -->
+    <link rel="apple-touch-icon" href="assets/icons/icon-152x152.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192x192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="assets/icons/icon-512x512.png">
+    <link rel="manifest" href="manifest.json">
+    
+    <title>Transactions - Gestion Budgétaire</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-chart-pie"></i>
+                <h1>Gestion Budget</h1>
+            </div>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">
+                    <i class="fas fa-home"></i> <span class="nav-text">Dashboard</span>
+                </a>
+                <a href="transactions.html" class="nav-link active">
+                    <i class="fas fa-exchange-alt"></i> <span class="nav-text">Transactions</span>
+                </a>
+            </div>
+            <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h2><i class="fas fa-exchange-alt"></i> Gestion des Transactions</h2>
+            <button class="btn-primary" onclick="openTransactionModal()">
+                <i class="fas fa-plus"></i> <span class="btn-text">Nouvelle Transaction</span>
+            </button>
+        </div>
+
+        <!-- Filtres -->
+        <div class="filters-card">
+            <div class="filter-group">
+                <label for="filter-type">Type:</label>
+                <select id="filter-type" onchange="filterTransactions()">
+                    <option value="all">Tous</option>
+                    <option value="expense">Dépenses</option>
+                    <option value="income">Revenus</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="filter-category">Catégorie:</label>
+                <select id="filter-category" onchange="filterTransactions()">
+                    <option value="all">Toutes</option>
+                    <option value="Loyer">Loyer</option>
+                    <option value="Nourriture">Nourriture</option>
+                    <option value="Transport">Transport</option>
+                    <option value="Loisirs">Loisirs</option>
+                    <option value="Autres">Autres</option>
+                    <option value="Salaire">Salaire</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="filter-month">Mois:</label>
+                <select id="filter-month" onchange="filterTransactions()">
+                    <option value="all">Tous les mois</option>
+                    <option value="0">Janvier</option>
+                    <option value="1">Février</option>
+                    <option value="2">Mars</option>
+                    <option value="3">Avril</option>
+                    <option value="4">Mai</option>
+                    <option value="5">Juin</option>
+                    <option value="6">Juillet</option>
+                    <option value="7">Août</option>
+                    <option value="8">Septembre</option>
+                    <option value="9">Octobre</option>
+                    <option value="10">Novembre</option>
+                    <option value="11">Décembre</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Tableau des transactions -->
+        <div class="transactions-table-container">
+            <div class="table-responsive">
+                <table class="transactions-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Description</th>
+                            <th>Catégorie</th>
+                            <th>Type</th>
+                            <th>Montant</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactions-body">
+                        <!-- Les transactions seront chargées ici -->
+                        <tr class="loading-row">
+                            <td colspan="6">
+                                <div class="loading-state">
+                                    <i class="fas fa-spinner fa-spin"></i>
+                                    <p>Chargement des transactions...</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Statistiques -->
+        <div class="stats-card">
+            <div class="stat-item">
+                <span class="stat-label">Total transactions:</span>
+                <span class="stat-value" id="total-transactions">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Total dépenses:</span>
+                <span class="stat-value negative" id="total-expenses">0 DA</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Total revenus:</span>
+                <span class="stat-value positive" id="total-incomes">0 DA</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Solde:</span>
+                <span class="stat-value" id="balance">0 DA</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Nouvelle Transaction -->
+    <div id="transaction-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-plus"></i> Nouvelle Transaction</h3>
+                <button class="modal-close" onclick="closeModal('transaction-modal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="trans-date">
+                        <i class="fas fa-calendar"></i> Date
+                    </label>
+                    <input type="date" id="trans-date">
+                </div>
+                <div class="form-group">
+                    <label for="trans-description">
+                        <i class="fas fa-pen"></i> Description
+                    </label>
+                    <input type="text" id="trans-description" placeholder="Ex: Courses Carrefour">
+                </div>
+                <div class="form-group">
+                    <label for="trans-type">
+                        <i class="fas fa-exchange-alt"></i> Type
+                    </label>
+                    <div class="type-selector">
+                        <button class="type-btn expense active" data-type="expense" onclick="selectType('expense')">
+                            <i class="fas fa-arrow-up"></i> Dépense
+                        </button>
+                        <button class="type-btn income" data-type="income" onclick="selectType('income')">
+                            <i class="fas fa-arrow-down"></i> Revenu
+                        </button>
+                    </div>
+                    <input type="hidden" id="trans-type" value="expense">
+                </div>
+                <div class="form-group">
+                    <label for="trans-category">
+                        <i class="fas fa-tag"></i> Catégorie
+                    </label>
+                    <div class="category-grid">
+                        <button class="category-btn" data-category="Loyer" onclick="selectCategory('Loyer')">
+                            <i class="fas fa-home"></i> Loyer
+                        </button>
+                        <button class="category-btn" data-category="Nourriture" onclick="selectCategory('Nourriture')">
+                            <i class="fas fa-utensils"></i> Nourriture
+                        </button>
+                        <button class="category-btn" data-category="Transport" onclick="selectCategory('Transport')">
+                            <i class="fas fa-car"></i> Transport
+                        </button>
+                        <button class="category-btn" data-category="Loisirs" onclick="selectCategory('Loisirs')">
+                            <i class="fas fa-film"></i> Loisirs
+                        </button>
+                        <button class="category-btn" data-category="Autres" onclick="selectCategory('Autres')">
+                            <i class="fas fa-ellipsis-h"></i> Autres
+                        </button>
+                        <button class="category-btn" data-category="Salaire" onclick="selectCategory('Salaire')">
+                            <i class="fas fa-money-bill-wave"></i> Salaire
+                        </button>
+                    </div>
+                    <input type="hidden" id="trans-category" value="Nourriture">
+                </div>
+                <div class="form-group">
+                    <label for="trans-amount">
+                        <i class="fas fa-money-bill"></i> Montant (DA)
+                    </label>
+                    <input type="number" id="trans-amount" min="0" placeholder="0" inputmode="numeric">
+                </div>
+            </div>
+            
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeModal('transaction-modal')">
+                    <i class="fas fa-times"></i> Annuler
+                </button>
+                <button class="btn-primary" onclick="saveTransaction()">
+                    <i class="fas fa-save"></i> Enregistrer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="data.js"></script>
+    <script src="transactions.js"></script>
+</body>
+</html>

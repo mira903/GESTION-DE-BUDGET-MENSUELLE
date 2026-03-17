@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion Budgétaire - Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-chart-pie"></i>
+                <h1>Gestion Budget</h1>
+            </div>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link active">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a href="transactions.html" class="nav-link">
+                    <i class="fas fa-exchange-alt"></i> Transactions
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Section Paramètres -->
+        <div class="settings-section">
+            <div class="settings-card">
+                <h3><i class="fas fa-money-bill-wave"></i> Salaire mensuel</h3>
+                <div class="form-group">
+                    <input type="number" id="salaireInput" placeholder="Entrer votre salaire (DA)">
+                    <button class="btn-primary" onclick="enregistrerSalaire()" id="saveSalaireBtn">
+                        <i class="fas fa-save"></i> Enregistrer
+                    </button>
+                </div>
+            </div>
+
+            <div class="settings-card">
+                <h3><i class="fas fa-tags"></i> Budgets par catégorie</h3>
+                
+                <div class="budget-grid">
+                    <div class="budget-row">
+                        <label><i class="fas fa-home"></i> Loyer</label>
+                        <input type="number" id="budget-Loyer" placeholder="Budget Loyer (DA)">
+                    </div>
+                    
+                    <div class="budget-row">
+                        <label><i class="fas fa-utensils"></i> Nourriture</label>
+                        <input type="number" id="budget-Nourriture" placeholder="Budget Nourriture (DA)">
+                    </div>
+                    
+                    <div class="budget-row">
+                        <label><i class="fas fa-car"></i> Transport</label>
+                        <input type="number" id="budget-Transport" placeholder="Budget Transport (DA)">
+                    </div>
+                    
+                    <div class="budget-row">
+                        <label><i class="fas fa-film"></i> Loisirs</label>
+                        <input type="number" id="budget-Loisirs" placeholder="Budget Loisirs (DA)">
+                    </div>
+                    
+                    <div class="budget-row">
+                        <label><i class="fas fa-ellipsis-h"></i> Autres</label>
+                        <input type="number" id="budget-Autres" placeholder="Budget Autres (DA)">
+                    </div>
+                </div>
+                
+                <button class="btn-primary" onclick="enregistrerBudgets()" id="saveBudgetsBtn">
+                    <i class="fas fa-save"></i> Enregistrer budgets
+                </button>
+            </div>
+        </div>
+
+        <!-- Cartes de Synthèse -->
+        <div class="summary-cards">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-money-check-alt"></i>
+                    <h4>Salaire</h4>
+                </div>
+                <div class="card-body">
+                    <span class="card-amount" id="salaire">0 DA</span>
+                    <div class="card-change">Mensuel</div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-arrow-up"></i>
+                    <h4>Dépenses</h4>
+                </div>
+                <div class="card-body">
+                    <span class="card-amount" id="depenses">0 DA</span>
+                    <div class="card-change">Total ce mois</div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-wallet"></i>
+                    <h4>Reste à dépenser</h4>
+                </div>
+                <div class="card-body">
+                    <span class="card-amount" id="reste">0 DA</span>
+                    <div class="card-change positive">Disponible</div>
+                </div>
+            </div>
+            
+            <div class="card highlight">
+                <div class="card-header">
+                    <i class="fas fa-chart-line"></i>
+                    <h4>Budget planifié</h4>
+                </div>
+                <div class="card-body">
+                    <span class="card-amount" id="budgetPlanifie">0 DA</span>
+                    <div class="card-change">Total budget</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Graphiques -->
+        <div class="charts-section">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3><i class="fas fa-chart-pie"></i> Dépenses par catégorie</h3>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="pieChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3><i class="fas fa-chart-bar"></i> Planifié vs Réel</h3>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="barChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transactions Récentes -->
+        <div class="recent-transactions">
+            <div class="section-header">
+                <h3><i class="fas fa-history"></i> Dernières Transactions</h3>
+                <a href="transactions.html" class="btn-secondary">
+                    Voir toutes <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+            <div class="transactions-list" id="recent-transactions-list">
+                <!-- Les transactions seront chargées ici dynamiquement -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
